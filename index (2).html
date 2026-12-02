@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WindCalc-VN — Tính tải trọng gió nhà cao tầng theo TCVN 2737:2023</title>
+  <style>
+/* ============================================================================
+ * WindCalc-VN | Giao diện kỹ thuật chuyên nghiệp & chế độ in thuyết minh A4
+ * ============================================================================ */
+:root {
+  --navy: #1B365D;
+  --steel: #2B5B84;
+  --teal: #1E7A8C;
+  --amber: #D97706;
+  --green: #15803D;
+  --red: #DC2626;
+  --bg: #F1F5F9;
+  --card: #FFFFFF;
+  --border: #CBD5E1;
+  --text: #1E293B;
+  --muted: #64748B;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* Header */
+.topbar {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--steel) 100%);
+  color: #fff;
+  padding: 12px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.16);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-logo {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28);
+  display: grid; place-items: center; font-weight: 800; font-size: 18px; letter-spacing: 0.5px;
+}
+.brand h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: 0.2px; }
+.brand p { margin: 0; font-size: 12px; color: #CBD5E1; }
+
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.toolbar select {
+  padding: 7px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.3);
+  background: rgba(255,255,255,0.12); color: #fff; font-size: 13px; cursor: pointer;
+}
+.toolbar select option { color: var(--text); background: #fff; }
+
+.btn {
+  padding: 7px 12px; border-radius: 6px; border: none; font-size: 13px; font-weight: 600;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.15s;
+}
+.btn-primary { background: #10B981; color: #fff; }
+.btn-primary:hover { background: #059669; }
+.btn-secondary { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.28); }
+.btn-secondary:hover { background: rgba(255,255,255,0.25); }
+.btn-outline { background: #fff; color: var(--navy); border: 1px solid var(--border); }
+.btn-outline:hover { background: #F8FAFC; border-color: var(--steel); }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+.btn-icon {
+  background: transparent; border: none; color: #94A3B8; cursor: pointer;
+  font-size: 13px; padding: 2px 6px; border-radius: 4px;
+}
+.btn-icon:hover { background: #FEE2E2; color: var(--red); }
+
+/* Layout */
+.layout {
+  max-width: 1460px;
+  margin: 16px auto;
+  padding: 0 16px 32px;
+  display: grid;
+  grid-template-columns: 390px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 1080px) {
+  .layout { grid-template-columns: 1fr; }
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+.card-title {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--navy);
+  padding-bottom: 6px;
+  border-bottom: 2px solid #E2E8F0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Form Elements */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.form-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+.form-group.full { grid-column: 1 / -1; }
+.form-group label { font-size: 12px; font-weight: 600; color: #334155; }
+.form-group input, .form-group select {
+  padding: 7px 9px; border: 1px solid var(--border); border-radius: 6px;
+  font-size: 13px; color: var(--text); background: #fff;
+}
+.form-group input:focus, .form-group select:focus {
+  outline: none; border-color: var(--steel); box-shadow: 0 0 0 2px rgba(43, 91, 132, 0.15);
+}
+.checkbox-row {
+  display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #334155; margin-top: 2px;
+}
+
+.quick-gen {
+  background: #F8FAFC; border: 1px dashed #94A3B8; border-radius: 8px;
+  padding: 8px 10px; margin-bottom: 10px;
+}
+.quick-gen-grid { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 6px; align-items: end; }
+.quick-gen label { font-size: 11px; color: var(--muted); display: block; margin-bottom: 2px; }
+.quick-gen input { width: 100%; padding: 5px 6px; font-size: 12.5px; border: 1px solid var(--border); border-radius: 5px; }
+
+/* Story Table */
+.story-wrap { max-height: 280px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px; }
+.story-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.story-table th {
+  position: sticky; top: 0; background: var(--navy); color: #fff;
+  padding: 6px; font-weight: 600; text-align: center; z-index: 2;
+}
+.story-table td { padding: 4px 6px; border-bottom: 1px solid #E2E8F0; }
+.story-table input {
+  width: 100%; padding: 4px 6px; border: 1px solid #CBD5E1; border-radius: 4px; font-size: 12.5px;
+}
+
+/* KPI Grid */
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+@media (max-width: 780px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+.kpi {
+  background: #fff; border: 1px solid var(--border); border-left: 4px solid var(--navy);
+  border-radius: 8px; padding: 11px 13px;
+}
+.kpi.kpi-teal { border-left-color: var(--teal); }
+.kpi.kpi-amber { border-left-color: var(--amber); }
+.kpi.kpi-green { border-left-color: var(--green); }
+.kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+.kpi-value { font-size: 17px; font-weight: 800; color: var(--navy); margin: 3px 0; }
+.kpi-sub { font-size: 11.5px; color: var(--muted); }
+
+/* Tabs */
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 2px solid #E2E8F0; margin-bottom: 14px; }
+.tab-btn {
+  padding: 8px 14px; border: none; background: transparent; color: var(--muted);
+  font-weight: 600; font-size: 13px; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px;
+}
+.tab-btn.active { color: var(--navy); border-bottom-color: var(--navy); }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* Intermediate Parameters Box */
+.param-box {
+  background: #F0F6FB; border: 1px solid #BFDBFE; border-left: 4px solid var(--teal);
+  border-radius: 8px; padding: 11px 14px; margin-bottom: 12px;
+}
+.param-box-head {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+  margin-bottom: 8px; color: var(--navy);
+}
+.param-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 14px; font-size: 12.5px; }
+@media (max-width: 780px) { .param-grid { grid-template-columns: 1fr; } }
+.param-grid span { color: #475569; }
+.param-grid b.accent { color: var(--teal); }
+.param-rule { margin-top: 8px; padding-top: 6px; border-top: 1px dashed #93C5FD; font-size: 12.5px; color: var(--navy); }
+
+.badge { padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+.badge-warn { background: #FEF3C7; color: #92400E; }
+.badge-ok { background: #DCFCE7; color: #166534; }
+.pat-tag { background: #EBF3FA; color: var(--navy); padding: 2px 7px; border-radius: 4px; font-weight: 700; font-size: 11.5px; }
+
+/* Results Table */
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+.res-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.res-table th {
+  background: var(--navy); color: #fff; padding: 8px 7px; text-align: center; white-space: nowrap;
+}
+.res-table td { padding: 6px 7px; border-bottom: 1px solid #E2E8F0; white-space: nowrap; }
+.res-table tbody tr:nth-child(even) { background: #F8FAFC; }
+.res-table tbody tr:hover { background: #EBF3FA; }
+.res-table tr.total-row { background: #DBEAFE !important; font-weight: 700; color: var(--navy); }
+
+.tl { text-align: left; }
+.tr { text-align: right; }
+.tc { text-align: center; }
+.muted { color: var(--muted); }
+
+/* Charts */
+.chart-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px; }
+.chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 900px) { .chart-grid { grid-template-columns: 1fr; } }
+.chart-box { background: #fff; border: 1px solid #E2E8F0; border-radius: 8px; padding: 8px; }
+.wc-svg-chart { width: 100%; height: auto; display: block; }
+.chart-title { font-size: 13px; font-weight: 700; fill: var(--navy); }
+.chart-axis { font-size: 10px; fill: #64748B; }
+.chart-axis-label { font-size: 10.5px; font-weight: 600; fill: #475569; }
+.chart-ylabel { font-size: 10px; fill: #334155; }
+.chart-val { font-size: 10px; font-weight: 700; fill: var(--navy); }
+.chart-bar { transition: opacity 0.15s; cursor: pointer; }
+.chart-bar:hover { opacity: 0.78; }
+
+.chart-dir-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+/* Error & Toast */
+.error-box {
+  display: none; background: #FEF2F2; border: 1px solid #FCA5A5; border-left: 4px solid var(--red);
+  color: #991B1B; border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; font-size: 13px;
+}
+.error-box ul { margin: 5px 0 0 18px; padding: 0; }
+
+.toast {
+  position: fixed; bottom: 20px; right: 20px; background: var(--navy); color: #fff;
+  padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: 600;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.2); opacity: 0; pointer-events: none;
+  transform: translateY(12px); transition: 0.25s; z-index: 100;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+.toast.toast-err { background: var(--red); }
+
+.print-only { display: none; }
+.footer-bar { text-align: center; color: var(--muted); font-size: 12px; padding: 8px 16px 20px; }
+
+/* Print A4 Mode (Thuyết minh PDF) */
+@media print {
+  body { background: #fff; font-size: 11pt; }
+  .topbar, .left-col, .tabs, .no-print, .footer-bar, .toast { display: none !important; }
+  .layout { display: block; max-width: 100%; margin: 0; padding: 0; }
+  .card { border: none; box-shadow: none; padding: 0; }
+  .print-only { display: block !important; margin-bottom: 14px; border-bottom: 2px solid var(--navy); padding-bottom: 8px; }
+  .print-header h2 { margin: 0 0 6px; color: var(--navy); font-size: 15pt; text-align: center; }
+  .print-header p { margin: 3px 0; font-size: 10.5pt; }
+  .tab-panel { display: block !important; margin-bottom: 18px; page-break-inside: avoid; }
+  #tabEtabs { display: none !important; }
+  .res-table tr { page-break-inside: avoid; }
+}
+
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">W</div>
+      <div>
+        <h1>WindCalc-VN — TCVN 2737:2023</h1>
+        <p>Ứng dụng Web tĩnh tính tải trọng gió nhà cao tầng &amp; xuất dữ liệu ETABS</p>
+      </div>
+    </div>
+    <div class="toolbar">
+      <select id="presetSelect" title="Nạp công trình mẫu kiểm chứng">
+        <option value="">-- Nạp công trình mẫu --</option>
+        <option value="sample15" selected>Mẫu 1: Chung cư 15 tầng (Báo cáo)</option>
+        <option value="rigid6">Mẫu 2: Nhà 6 tầng (Kết cấu cứng)</option>
+        <option value="tower25">Mẫu 3: Tháp 25 tầng (Vùng gió III)</option>
+      </select>
+      <button type="button" id="btnExportXlsx" class="btn btn-primary">📊 Xuất Excel (ETABS)</button>
+      <button type="button" id="btnPrint" class="btn btn-secondary">🖨️ In / Lưu PDF</button>
+      <button type="button" id="btnExportJson" class="btn btn-secondary">💾 Lưu JSON</button>
+      <button type="button" id="btnImportJson" class="btn btn-secondary">📂 Mở JSON</button>
+      <input type="file" id="fileJsonInput" accept=".json" style="display:none" />
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Cột trái: Nhập liệu -->
+    <aside class="left-col">
+      <section class="card">
+        <h2 class="card-title">1. Thông tin công trình &amp; Địa điểm</h2>
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="projName">Tên công trình</label>
+            <input type="text" id="projName" />
+          </div>
+          <div class="form-group">
+            <label for="projLocation">Địa điểm xây dựng</label>
+            <input type="text" id="projLocation" />
+          </div>
+          <div class="form-group">
+            <label for="projEngineer">Sinh viên / Kỹ sư</label>
+            <input type="text" id="projEngineer" />
+          </div>
+          <div class="form-group full">
+            <label for="windZone">Vùng gió (TCVN 2737:2023)</label>
+            <select id="windZone"></select>
+          </div>
+          <div class="form-group full">
+            <label for="terrain">Dạng địa hình</label>
+            <select id="terrain"></select>
+          </div>
+          <div class="form-group">
+            <label for="gammaF">Hệ số độ tin cậy γ<sub>f</sub></label>
+            <input type="number" id="gammaF" step="0.05" min="0.5" max="5" />
+          </div>
+          <div class="form-group">
+            <label for="eccRatio">Hệ số lệch tâm xoắn e/B</label>
+            <input type="number" id="eccRatio" step="0.01" min="0" max="0.25" />
+          </div>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="useCorr" />
+          Áp dụng hệ số giảm tương quan mặt đón/khuất (0,85 → 1,0)
+        </label>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">2. Hình học &amp; Động lực học (từ ETABS)</h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="Bx">Mặt bằng B<sub>x</sub> (m)</label>
+            <input type="number" id="Bx" step="0.5" min="3" max="250" />
+          </div>
+          <div class="form-group">
+            <label for="By">Mặt bằng B<sub>y</sub> (m)</label>
+            <input type="number" id="By" step="0.5" min="3" max="250" />
+          </div>
+          <div class="form-group">
+            <label for="hParapet">Tường chắn mái h<sub>mái</sub> (m)</label>
+            <input type="number" id="hParapet" step="0.1" min="0" max="6" />
+          </div>
+          <div class="form-group">
+            <label for="beta">Tỷ số cản β (BTCT: 0,02)</label>
+            <input type="number" id="beta" step="0.005" min="0.005" max="0.1" />
+          </div>
+          <div class="form-group">
+            <label for="T1x">Chu kỳ riêng T<sub>1x</sub> (s)</label>
+            <input type="number" id="T1x" step="0.05" min="0.05" max="12" />
+          </div>
+          <div class="form-group">
+            <label for="T1y">Chu kỳ riêng T<sub>1y</sub> (s)</label>
+            <input type="number" id="T1y" step="0.05" min="0.05" max="12" />
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">
+          <span>3. Chiều cao các tầng (Story Data)</span>
+          <button type="button" id="btnAddStory" class="btn btn-outline btn-sm">+ Thêm tầng</button>
+        </h2>
+        <div class="quick-gen">
+          <div class="quick-gen-grid">
+            <div><label>Số tầng</label><input type="number" id="genCount" value="15" min="1" max="60" /></div>
+            <div><label>Tầng 1 (m)</label><input type="number" id="genH1" value="4.2" step="0.1" /></div>
+            <div><label>Điển hình (m)</label><input type="number" id="genHTyp" value="3.3" step="0.1" /></div>
+            <button type="button" id="btnQuickGen" class="btn btn-outline btn-sm">Tạo nhanh</button>
+          </div>
+        </div>
+        <div class="story-wrap">
+          <table class="story-table">
+            <thead>
+              <tr><th>#</th><th>Tên tầng</th><th>h<sub>i</sub> (m)</th><th>z<sub>i</sub> (m)</th><th>Xóa</th></tr>
+            </thead>
+            <tbody id="storyBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Cột phải: Kết quả, Biểu đồ, ETABS -->
+    <section class="right-col">
+      <div id="printSummary" class="print-only"></div>
+      <div id="errorBox" class="error-box"></div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Áp lực gió cơ sở W<sub>3s,10</sub></div>
+          <div class="kpi-value" id="kpiW3s">—</div>
+          <div class="kpi-sub" id="kpiW3sSub">—</div>
+        </div>
+        <div class="kpi kpi-teal">
+          <div class="kpi-label">Hệ số hiệu ứng giật G<sub>f</sub> (X / Y)</div>
+          <div class="kpi-value" id="kpiGf">—</div>
+          <div class="kpi-sub" id="kpiGfSub">—</div>
+        </div>
+        <div class="kpi kpi-amber">
+          <div class="kpi-label">Tổng lực cắt đáy V<sub>base</sub><sup>tt</sup></div>
+          <div class="kpi-value" id="kpiVbase">—</div>
+          <div class="kpi-sub" id="kpiVbaseSub">—</div>
+        </div>
+        <div class="kpi kpi-green">
+          <div class="kpi-label">Mô men lật M<sub>lật</sub><sup>tt</sup> (kNm)</div>
+          <div class="kpi-value" id="kpiMlat">—</div>
+          <div class="kpi-sub" id="kpiMlatSub">—</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="tabs no-print">
+          <button type="button" class="tab-btn active" data-tab="tabX">📋 Kết quả Gió Phương X</button>
+          <button type="button" class="tab-btn" data-tab="tabY">📋 Kết quả Gió Phương Y</button>
+          <button type="button" class="tab-btn" data-tab="tabCharts">📈 Biểu đồ trực quan</button>
+          <button type="button" class="tab-btn" data-tab="tabEtabs">🏗️ Bảng nạp ETABS</button>
+        </div>
+
+        <div id="tabX" class="tab-panel active"></div>
+        <div id="tabY" class="tab-panel"></div>
+
+        <div id="tabCharts" class="tab-panel">
+          <div class="chart-controls no-print">
+            <div>
+              <strong>Chọn phương hiển thị biểu đồ:</strong>
+              <button type="button" class="btn btn-outline btn-sm chart-dir-btn active" data-dir="X">Phương X</button>
+              <button type="button" class="btn btn-outline btn-sm chart-dir-btn" data-dir="Y">Phương Y</button>
+            </div>
+            <span class="muted" style="font-size:12px;">Di chuột vào từng thanh / điểm để xem chi tiết từng tầng</span>
+          </div>
+          <div class="chart-grid">
+            <div class="chart-box" id="chartForce"></div>
+            <div class="chart-box" id="chartShear"></div>
+            <div class="chart-box" id="chartPressure" style="grid-column: 1 / -1;"></div>
+          </div>
+        </div>
+
+        <div id="tabEtabs" class="tab-panel">
+          <div class="chart-controls no-print">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <label for="etabsFilter"><b>Lọc tổ hợp tải (LoadPat):</b></label>
+              <select id="etabsFilter" style="padding:5px 8px;border-radius:5px;border:1px solid #CBD5E1;">
+                <option value="ALL">Tất cả (WX, WX±e, WY, WY±e)</option>
+                <option value="WX">Chỉ WX (Tâm hình học)</option>
+                <option value="WX+e">WX+e (Lệch tâm +0,15B)</option>
+                <option value="WX-e">WX-e (Lệch tâm -0,15B)</option>
+                <option value="WY">Chỉ WY (Tâm hình học)</option>
+                <option value="WY+e">WY+e (Lệch tâm +0,15B)</option>
+                <option value="WY-e">WY-e (Lệch tâm -0,15B)</option>
+              </select>
+            </div>
+            <button type="button" id="btnCopyEtabs" class="btn btn-primary btn-sm">📋 Sao chép bảng nạp ETABS</button>
+          </div>
+          <p class="muted" style="margin:0 0 10px;font-size:12.5px;">
+            Cấu trúc tương thích mục <b>Edit → Interactive Database Editing → Load Definitions → Auto Lateral Loads / User Loads</b> trong CSI ETABS (đơn vị: kN, m).
+          </p>
+          <div class="table-wrap" style="max-height:460px;overflow-y:auto;">
+            <table class="res-table">
+              <thead>
+                <tr>
+                  <th>Story</th><th>Diaphragm</th><th>LoadPat</th>
+                  <th>FX (kN)</th><th>FY (kN)</th><th>MZ (kNm)</th>
+                  <th>X_Coord (m)</th><th>Y_Coord (m)</th>
+                </tr>
+              </thead>
+              <tbody id="etabsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer-bar">
+    WindCalc-VN v1.0 • Dự án môn Lập trình ứng dụng trong xây dựng • Sinh viên thực hiện: Lê Minh Tú • Triển khai trên GitHub Pages (*.github.io)
+  </footer>
+
+  <div id="toast" class="toast"></div>
+
+<script>
+// ===== data/tcvn2737.js =====
+/* ============================================================================
+ * WindCalc-VN | Dữ liệu tĩnh chuẩn hóa theo TCVN 2737:2023
+ * ============================================================================ */
+window.WINDCALC_DATA = {
+  WIND_ZONES: {
+    I:   { label: "Vùng I (W₀ = 0,65 kN/m²)",   W0: 0.65, region: "Tây Nguyên, miền núi sâu trong đất liền" },
+    II:  { label: "Vùng II (W₀ = 0,95 kN/m²)",  W0: 0.95, region: "Hà Nội, TP.HCM, Hòa Bình, đồng bằng nội địa" },
+    III: { label: "Vùng III (W₀ = 1,25 kN/m²)", W0: 1.25, region: "Ven biển Bắc Bộ & Trung Bộ (Hải Phòng, Đà Nẵng...)" },
+    IV:  { label: "Vùng IV (W₀ = 1,55 kN/m²)",  W0: 1.55, region: "Ven biển chịu bão mạnh, đảo gần bờ" },
+    V:   { label: "Vùng V (W₀ = 1,85 kN/m²)",   W0: 1.85, region: "Quần đảo ngoài khơi, vùng bão đặc biệt mạnh" }
+  },
+
+  TERRAIN_PARAMS: {
+    A: {
+      label: "Địa hình A — Trống trải (ven biển, không vật cản)",
+      zg: 213.36, alpha: 11.5, zmin: 2.13,
+      c: 0.15, l: 198.12, eps: 1 / 8.0, b_bar: 0.80, a_bar: 1 / 9.0
+    },
+    B: {
+      label: "Địa hình B — Tương đối trống trải (ngoại ô, đô thị thưa)",
+      zg: 274.32, alpha: 9.5, zmin: 4.57,
+      c: 0.20, l: 152.40, eps: 1 / 5.0, b_bar: 0.65, a_bar: 1 / 6.5
+    },
+    C: {
+      label: "Địa hình C — Bị che chắn mạnh (trung tâm đô thị đông đúc)",
+      zg: 365.76, alpha: 7.0, zmin: 9.14,
+      c: 0.30, l: 97.54, eps: 1 / 3.0, b_bar: 0.45, a_bar: 1 / 4.0
+    }
+  },
+
+  PRESETS: {
+    sample15: {
+      project: { name: "Chung cư 15 tầng — Mẫu thuyết minh", location: "Hà Nội / Hòa Bình", engineer: "Lê Minh Tú" },
+      site: { windZone: "II", terrain: "B", gamma_f: 2.1, useCorrFactor: false },
+      geometry: {
+        Bx: 24.0, By: 32.0, hParapet: 1.2,
+        stories: [
+          { name: "Story1", h: 4.2 },
+          ...Array.from({ length: 14 }, (_, i) => ({ name: "Story" + (i + 2), h: 3.3 }))
+        ]
+      },
+      dynamics: { T1x: 1.45, T1y: 1.28, beta: 0.02, eccRatio: 0.15 }
+    },
+    rigid6: {
+      project: { name: "Nhà văn phòng 6 tầng — Kết cấu cứng", location: "Quận Cầu Giấy, Hà Nội", engineer: "Lê Minh Tú" },
+      site: { windZone: "II", terrain: "C", gamma_f: 2.1, useCorrFactor: false },
+      geometry: {
+        Bx: 28.0, By: 25.0, hParapet: 1.0,
+        stories: [
+          { name: "Story1", h: 4.0 },
+          ...Array.from({ length: 5 }, (_, i) => ({ name: "Story" + (i + 2), h: 3.3 }))
+        ]
+      },
+      dynamics: { T1x: 0.55, T1y: 0.50, beta: 0.02, eccRatio: 0.15 }
+    },
+    tower25: {
+      project: { name: "Tháp hỗn hợp 25 tầng — Kết cấu mảnh", location: "TP. Đà Nẵng (Ven biển)", engineer: "Lê Minh Tú" },
+      site: { windZone: "III", terrain: "B", gamma_f: 2.1, useCorrFactor: false },
+      geometry: {
+        Bx: 26.0, By: 28.0, hParapet: 1.5,
+        stories: [
+          { name: "Story1", h: 4.5 },
+          { name: "Story2", h: 4.2 },
+          ...Array.from({ length: 23 }, (_, i) => ({ name: "Story" + (i + 3), h: 3.3 }))
+        ]
+      },
+      dynamics: { T1x: 2.65, T1y: 2.40, beta: 0.02, eccRatio: 0.15 }
+    }
+  }
+};
+
+
+// ===== js/validator.js =====
+/* ============================================================================
+ * WindCalc-VN | Mô-đun kiểm tra hợp lệ đầu vào & chuẩn hóa hình học tầng
+ * ============================================================================ */
+window.WindValidator = (function () {
+  function validate(input) {
+    const errors = [];
+    const data = window.WINDCALC_DATA;
+
+    if (!input || !input.site || !input.geometry || !input.dynamics) {
+      return { valid: false, errors: ["Cấu trúc dữ liệu đầu vào không hợp lệ."] };
+    }
+
+    if (!data.WIND_ZONES[input.site.windZone]) {
+      errors.push("Vùng gió không hợp lệ (chọn từ Vùng I đến Vùng V).");
+    }
+    if (!data.TERRAIN_PARAMS[input.site.terrain]) {
+      errors.push("Dạng địa hình không hợp lệ (chọn A, B hoặc C).");
+    }
+
+    const gf = Number(input.site.gamma_f);
+    if (!isFinite(gf) || gf <= 0 || gf > 5) {
+      errors.push("Hệ số độ tin cậy γ_f phải nằm trong khoảng (0 ; 5,0].");
+    }
+
+    const Bx = Number(input.geometry.Bx);
+    const By = Number(input.geometry.By);
+    const hParapet = Number(input.geometry.hParapet);
+
+    if (!isFinite(Bx) || Bx < 3 || Bx > 250) {
+      errors.push("Kích thước mặt bằng B_x phải nằm trong khoảng [3,0 ; 250,0] m.");
+    }
+    if (!isFinite(By) || By < 3 || By > 250) {
+      errors.push("Kích thước mặt bằng B_y phải nằm trong khoảng [3,0 ; 250,0] m.");
+    }
+    if (!isFinite(hParapet) || hParapet < 0 || hParapet > 6) {
+      errors.push("Chiều cao tường chắn mái phải nằm trong khoảng [0,0 ; 6,0] m.");
+    }
+
+    const stories = input.geometry.stories || [];
+    if (!Array.isArray(stories) || stories.length < 1) {
+      errors.push("Công trình phải có ít nhất 1 tầng.");
+    } else {
+      let totalH = 0;
+      stories.forEach((st, idx) => {
+        const hi = Number(st.h);
+        if (!isFinite(hi) || hi < 2.0 || hi > 15.0) {
+          errors.push(`Chiều cao tầng thứ ${idx + 1} (${st.name || "Story" + (idx + 1)}) phải nằm trong khoảng [2,0 ; 15,0] m.`);
+        } else {
+          totalH += hi;
+        }
+      });
+      if (totalH > 200) {
+        errors.push(`Tổng chiều cao công trình H = ${totalH.toFixed(2)} m vượt giới hạn áp dụng (H ≤ 200 m).`);
+      }
+    }
+
+    const T1x = Number(input.dynamics.T1x);
+    const T1y = Number(input.dynamics.T1y);
+    const beta = Number(input.dynamics.beta);
+    const ecc = Number(input.dynamics.eccRatio);
+
+    if (!isFinite(T1x) || T1x < 0.05 || T1x > 12) {
+      errors.push("Chu kỳ dao động riêng T_1x phải nằm trong khoảng [0,05 ; 12,0] s.");
+    }
+    if (!isFinite(T1y) || T1y < 0.05 || T1y > 12) {
+      errors.push("Chu kỳ dao động riêng T_1y phải nằm trong khoảng [0,05 ; 12,0] s.");
+    }
+    if (!isFinite(beta) || beta <= 0.002 || beta > 0.2) {
+      errors.push("Tỷ số cản kết cấu β phải nằm trong khoảng (0,002 ; 0,20].");
+    }
+    if (!isFinite(ecc) || ecc < 0 || ecc > 0.3) {
+      errors.push("Hệ số độ lệch tâm gió xoắn phải nằm trong khoảng [0,0 ; 0,30].");
+    }
+
+    return { valid: errors.length === 0, errors };
+  }
+
+  function normalizeStories(stories, hParapet) {
+    let zCum = 0;
+    const n = stories.length;
+    return stories.map((st, idx) => {
+      const h = Number(st.h);
+      zCum += h;
+      const hTrib = (idx < n - 1) ? (h + Number(stories[idx + 1].h)) / 2.0 : (h / 2.0 + Number(hParapet));
+      return {
+        index: idx + 1,
+        name: (st.name && String(st.name).trim()) ? String(st.name).trim() : ("Story" + (idx + 1)),
+        h: h,
+        z: zCum,
+        hTrib: hTrib
+      };
+    });
+  }
+
+  return { validate, normalizeStories };
+})();
+
+
+// ===== js/tcvn2737-engine.js =====
+/* ============================================================================
+ * WindCalc-VN | Lõi tính toán tải trọng gió theo TCVN 2737:2023 (Mục 10)
+ * Thuần toán học, không phụ thuộc DOM — dễ dàng kiểm thử độc lập
+ * ============================================================================ */
+window.TCVN2737Engine = (function () {
+  function calcRFunc(eta) {
+    if (eta <= 1e-9) return 1.0;
+    return (1.0 / eta) - (1.0 / (2.0 * eta * eta)) * (1.0 - Math.exp(-2.0 * eta));
+  }
+
+  function calcAerodynamicCoeff(hOverD, useCorrFactor) {
+    const cD = 0.80;
+    let cE;
+    if (hOverD <= 1.0) {
+      cE = -0.50;
+    } else if (hOverD >= 5.0) {
+      cE = -0.70;
+    } else {
+      cE = -0.50 - ((hOverD - 1.0) / 4.0) * 0.20;
+    }
+    const cRaw = Math.abs(cD) + Math.abs(cE);
+    let corrFactor = 1.0;
+    if (useCorrFactor) {
+      if (hOverD <= 1.0) corrFactor = 0.85;
+      else if (hOverD >= 5.0) corrFactor = 1.00;
+      else corrFactor = 0.85 + ((hOverD - 1.0) / 4.0) * 0.15;
+    }
+    return { cD, cE, cRaw, corrFactor, cTot: cRaw * corrFactor };
+  }
+
+  function getEquivalentHeight(z, H, b) {
+    if (H <= b) {
+      return { zeRaw: H, zoneDesc: "Vùng duy nhất (h ≤ b): z_e = h" };
+    } else if (H <= 2.0 * b) {
+      if (z <= b) return { zeRaw: b, zoneDesc: "Vùng dưới (z ≤ b): z_e = b" };
+      return { zeRaw: H, zoneDesc: "Vùng trên (b < z ≤ h): z_e = h" };
+    } else {
+      if (z <= b) return { zeRaw: b, zoneDesc: "Vùng dưới (z ≤ b): z_e = b" };
+      if (z > H - b) return { zeRaw: H, zoneDesc: "Vùng đỉnh (z > h − b): z_e = h" };
+      return { zeRaw: z, zoneDesc: "Vùng giữa (b < z ≤ h − b): z_e = z" };
+    }
+  }
+
+  function getZeRuleLabel(H, b) {
+    if (H <= b) return "Trường hợp 1 (h ≤ b): Toàn nhà 1 vùng z_e = h";
+    if (H <= 2.0 * b) return "Trường hợp 2 (b < h ≤ 2b): Chia 2 vùng (z_e = b và z_e = h)";
+    return "Trường hợp 3 (h > 2b): Chia 3 vùng (z_e = b, z_e = z và z_e = h)";
+  }
+
+  function calcGustEffectFactor(H, b, d, T1, beta, W_3s10, tp) {
+    const V_3s10 = Math.sqrt((W_3s10 * 1000.0) / 0.613);
+    const z_bar = Math.max(0.6 * H, tp.zmin);
+    const I_zbar = tp.c * Math.pow(10.0 / z_bar, 1.0 / 6.0);
+    const L_zbar = tp.l * Math.pow(z_bar / 10.0, tp.eps);
+    const Q = Math.sqrt(1.0 / (1.0 + 0.63 * Math.pow((b + H) / L_zbar, 0.63)));
+    const gQ = 3.4;
+    const gv = 3.4;
+    const n1 = 1.0 / T1;
+    const V_zbar = tp.b_bar * Math.pow(z_bar / 10.0, tp.a_bar) * V_3s10;
+    const isFlexible = T1 > 1.0;
+
+    let N1 = 0, Rn = 0, Rh = 0, Rb = 0, Rd = 0, R = 0, gR = 0, Gf = 0;
+    if (!isFlexible) {
+      Gf = 0.925 * (1.0 + 1.7 * gQ * I_zbar * Q) / (1.0 + 1.7 * gv * I_zbar);
+    } else {
+      N1 = (n1 * L_zbar) / V_zbar;
+      Rn = (7.47 * N1) / Math.pow(1.0 + 10.3 * N1, 5.0 / 3.0);
+      Rh = calcRFunc((4.6 * n1 * H) / V_zbar);
+      Rb = calcRFunc((4.6 * n1 * b) / V_zbar);
+      Rd = calcRFunc((15.4 * n1 * d) / V_zbar);
+      R = Math.sqrt((1.0 / beta) * Rn * Rh * Rb * (0.53 + 0.47 * Rd));
+      const lnTerm = Math.sqrt(2.0 * Math.log(3600.0 * n1));
+      gR = lnTerm + (0.577 / lnTerm);
+      Gf = 0.925 * (1.0 + 1.7 * I_zbar * Math.sqrt(Math.pow(gQ * Q, 2) + Math.pow(gR * R, 2))) / (1.0 + 1.7 * gv * I_zbar);
+    }
+
+    return {
+      V_3s10, z_bar, I_zbar, L_zbar, Q, gQ, gv, n1, V_zbar,
+      isFlexible, N1, Rn, Rh, Rb, Rd, R, gR, Gf
+    };
+  }
+
+  function calculateDirection(input, normalizedStories, dir) {
+    const data = window.WINDCALC_DATA;
+    const zoneObj = data.WIND_ZONES[input.site.windZone];
+    const tp = data.TERRAIN_PARAMS[input.site.terrain];
+    const gamma_f = Number(input.site.gamma_f);
+    const eccRatio = Number(input.dynamics.eccRatio);
+    const Bx = Number(input.geometry.Bx);
+    const By = Number(input.geometry.By);
+
+    const b = (dir === "X") ? By : Bx; // Bề rộng đón gió
+    const d = (dir === "X") ? Bx : By; // Chiều sâu song song hướng gió
+    const T1 = (dir === "X") ? Number(input.dynamics.T1x) : Number(input.dynamics.T1y);
+    const beta = Number(input.dynamics.beta);
+    const H = normalizedStories[normalizedStories.length - 1].z;
+
+    const W0 = zoneObj.W0;
+    const W_3s10 = 0.852 * W0;
+    const hOverB = H / b;
+    const hOverD = H / d;
+    const aero = calcAerodynamicCoeff(hOverD, Boolean(input.site.useCorrFactor));
+    const gust = calcGustEffectFactor(H, b, d, T1, beta, W_3s10, tp);
+
+    const rows = normalizedStories.map((st) => {
+      const zeInfo = getEquivalentHeight(st.z, H, b);
+      const ze = Math.max(zeInfo.zeRaw, tp.zmin);
+      const k_ze = 2.01 * Math.pow(ze / tp.zg, 2.0 / tp.alpha);
+      const Wk = W_3s10 * k_ze * aero.cTot * gust.Gf;
+      const Wtt = gamma_f * Wk;
+      const Fk = Wk * b * st.hTrib;
+      const Ftt = gamma_f * Fk;
+      const e_val = eccRatio * b;
+      const Mz_k = Fk * e_val;
+      const Mz_tt = Ftt * e_val;
+      return {
+        index: st.index,
+        name: st.name,
+        h: st.h,
+        z: st.z,
+        hTrib: st.hTrib,
+        ze,
+        zoneDesc: zeInfo.zoneDesc,
+        k_ze,
+        Wk,
+        Wtt,
+        Fk,
+        Ftt,
+        e_val,
+        Mz_k,
+        Mz_tt,
+        Vk: 0,
+        Vtt: 0
+      };
+    });
+
+    // Tích lũy lực cắt tầng từ mái xuống chân công trình
+    let cumVk = 0, cumVtt = 0;
+    for (let i = rows.length - 1; i >= 0; i--) {
+      cumVk += rows[i].Fk;
+      cumVtt += rows[i].Ftt;
+      rows[i].Vk = cumVk;
+      rows[i].Vtt = cumVtt;
+    }
+
+    const totalHtrib = rows.reduce((acc, r) => acc + r.hTrib, 0);
+    const V_base_k = cumVk;
+    const V_base_tt = cumVtt;
+    const M_lat_k = rows.reduce((acc, r) => acc + r.Fk * r.z, 0);
+    const M_lat_tt = rows.reduce((acc, r) => acc + r.Ftt * r.z, 0);
+
+    return {
+      dir, H, b, d, T1, beta, gamma_f, eccRatio,
+      W0, W_3s10, hOverB, hOverD,
+      zeRuleLabel: getZeRuleLabel(H, b),
+      aero, gust, rows,
+      totalHtrib, V_base_k, V_base_tt, M_lat_k, M_lat_tt
+    };
+  }
+
+  function calculateAll(input) {
+    const validation = window.WindValidator.validate(input);
+    if (!validation.valid) {
+      return { ok: false, errors: validation.errors };
+    }
+    const normalizedStories = window.WindValidator.normalizeStories(
+      input.geometry.stories,
+      input.geometry.hParapet
+    );
+    const dirX = calculateDirection(input, normalizedStories, "X");
+    const dirY = calculateDirection(input, normalizedStories, "Y");
+
+    // Tạo bảng dữ liệu nạp ETABS (User Loads: WX, WX+e, WX-e, WY, WY+e, WY-e)
+    // Sắp xếp từ tầng cao nhất xuống tầng 1 giống mặc định bảng Story của ETABS
+    const etabsRows = [];
+    const revX = [...dirX.rows].reverse();
+    const revY = [...dirY.rows].reverse();
+    const xCenter = Number(input.geometry.Bx) / 2.0;
+    const yCenter = Number(input.geometry.By) / 2.0;
+
+    revX.forEach((r) => {
+      etabsRows.push({ story: r.name, diaphragm: "D1", loadPat: "WX",    fx: r.Ftt, fy: 0, mz: 0,       x: xCenter, y: yCenter });
+      etabsRows.push({ story: r.name, diaphragm: "D1", loadPat: "WX+e",  fx: r.Ftt, fy: 0, mz: r.Mz_tt, x: xCenter, y: yCenter });
+      etabsRows.push({ story: r.name, diaphragm: "D1", loadPat: "WX-e",  fx: r.Ftt, fy: 0, mz: -r.Mz_tt, x: xCenter, y: yCenter });
+    });
+    revY.forEach((r) => {
+      etabsRows.push({ story: r.name, diaphragm: "D1", loadPat: "WY",    fx: 0, fy: r.Ftt, mz: 0,       x: xCenter, y: yCenter });
+      etabsRows.push({ story: r.name, diaphragm: "D1", loadPat: "WY+e",  fx: 0, fy: r.Ftt, mz: r.Mz_tt, x: xCenter, y: yCenter });
+      etabsRows.push({ story: r.name, diaphragm: "D1", loadPat: "WY-e",  fx: 0, fy: r.Ftt, mz: -r.Mz_tt, x: xCenter, y: yCenter });
+    });
+
+    return { ok: true, input, normalizedStories, dirX, dirY, etabsRows };
+  }
+
+  return { calculateAll, calculateDirection, getEquivalentHeight, calcAerodynamicCoeff, calcGustEffectFactor };
+})();
+
+
+// ===== js/charts.js =====
+/* ============================================================================
+ * WindCalc-VN | Mô-đun vẽ biểu đồ SVG tương tác (100% chạy offline)
+ * ============================================================================ */
+window.WindCharts = (function () {
+  function fmt(v, dec = 1) {
+    return Number(v).toLocaleString("vi-VN", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  }
+
+  function renderBarChart(containerEl, rows, valueKey, title, unit, colorHex) {
+    if (!containerEl || !rows || !rows.length) return;
+    const W = 520;
+    const rowH = Math.max(20, Math.min(28, 360 / rows.length));
+    const padL = 94, padR = 68, padT = 36, padB = 34;
+    const plotH = rows.length * rowH;
+    const H = padT + plotH + padB;
+    const plotW = W - padL - padR;
+
+    const maxVal = Math.max(...rows.map(r => r[valueKey])) * 1.15 || 1;
+    // Display bottom-to-top (Story 1 at bottom, Roof at top)
+    const n = rows.length;
+    const ticks = 4;
+
+    let svg = `<svg viewBox="0 0 ${W} ${H}" class="wc-svg-chart" role="img" aria-label="${title}">`;
+    svg += `<text x="${W / 2}" y="20" text-anchor="middle" class="chart-title">${title}</text>`;
+
+    // Vertical grid lines & x ticks
+    for (let t = 0; t <= ticks; t++) {
+      const val = (maxVal / ticks) * t;
+      const x = padL + (plotW * t) / ticks;
+      svg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + plotH}" stroke="#E2E8F0" stroke-dasharray="3,3" />`;
+      svg += `<text x="${x}" y="${padT + plotH + 16}" text-anchor="middle" class="chart-axis">${fmt(val, 0)}</text>`;
+    }
+    svg += `<text x="${padL + plotW / 2}" y="${H - 4}" text-anchor="middle" class="chart-axis-label">Đơn vị: ${unit}</text>`;
+
+    // Bars
+    rows.forEach((r, idx) => {
+      const yPos = padT + (n - 1 - idx) * rowH;
+      const barH = Math.max(10, rowH * 0.66);
+      const barY = yPos + (rowH - barH) / 2;
+      const barW = Math.max(2, (r[valueKey] / maxVal) * plotW);
+      const label = `${r.name} (${r.z.toFixed(1)}m)`;
+
+      svg += `<g class="chart-bar-group">`;
+      svg += `<title>${r.name} (z = ${r.z.toFixed(2)} m): ${fmt(r[valueKey], 2)} ${unit} | z_e = ${r.ze.toFixed(2)} m | W_k = ${fmt(r.Wk, 3)} kN/m²</title>`;
+      svg += `<text x="${padL - 8}" y="${barY + barH / 2 + 3.5}" text-anchor="end" class="chart-ylabel">${label}</text>`;
+      svg += `<rect x="${padL}" y="${barY}" width="${barW}" height="${barH}" rx="3" fill="${colorHex}" class="chart-bar" />`;
+      svg += `<text x="${padL + barW + 6}" y="${barY + barH / 2 + 3.5}" text-anchor="start" class="chart-val">${fmt(r[valueKey], 1)}</text>`;
+      svg += `</g>`;
+    });
+
+    // Axes lines
+    svg += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#64748B" stroke-width="1.3" />`;
+    svg += `<line x1="${padL}" y1="${padT + plotH}" x2="${padL + plotW}" y2="${padT + plotH}" stroke="#64748B" stroke-width="1.3" />`;
+    svg += `</svg>`;
+    containerEl.innerHTML = svg;
+  }
+
+  function renderShearChart(containerEl, rows, valueKey, title, unit, colorHex, fillHex) {
+    if (!containerEl || !rows || !rows.length) return;
+    const W = 520;
+    const rowH = Math.max(20, Math.min(28, 360 / rows.length));
+    const padL = 94, padR = 76, padT = 36, padB = 34;
+    const plotH = rows.length * rowH;
+    const H = padT + plotH + padB;
+    const plotW = W - padL - padR;
+
+    const maxVal = Math.max(...rows.map(r => r[valueKey])) * 1.15 || 1;
+    const n = rows.length;
+    const ticks = 4;
+
+    let svg = `<svg viewBox="0 0 ${W} ${H}" class="wc-svg-chart" role="img" aria-label="${title}">`;
+    svg += `<text x="${W / 2}" y="20" text-anchor="middle" class="chart-title">${title}</text>`;
+
+    for (let t = 0; t <= ticks; t++) {
+      const val = (maxVal / ticks) * t;
+      const x = padL + (plotW * t) / ticks;
+      svg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + plotH}" stroke="#E2E8F0" stroke-dasharray="3,3" />`;
+      svg += `<text x="${x}" y="${padT + plotH + 16}" text-anchor="middle" class="chart-axis">${fmt(val, 0)}</text>`;
+    }
+    svg += `<text x="${padL + plotW / 2}" y="${H - 4}" text-anchor="middle" class="chart-axis-label">Đơn vị: ${unit}</text>`;
+
+    const pts = rows.map((r, idx) => {
+      const y = padT + (n - 1 - idx) * rowH + rowH / 2;
+      const x = padL + (r[valueKey] / maxVal) * plotW;
+      return { x, y, r, idx };
+    });
+
+    // Area polygon
+    const topY = pts[pts.length - 1].y;
+    const botY = pts[0].y;
+    let polyPts = `${padL},${botY} `;
+    pts.forEach(p => { polyPts += `${p.x.toFixed(1)},${p.y.toFixed(1)} `; });
+    polyPts += `${padL},${topY}`;
+    svg += `<polygon points="${polyPts}" fill="${fillHex}" opacity="0.75" />`;
+
+    // Line path
+    const pathD = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+    svg += `<path d="${pathD}" fill="none" stroke="${colorHex}" stroke-width="2.4" />`;
+
+    // Points and sparse labels
+    const stepLabel = Math.max(1, Math.floor(n / 5));
+    pts.forEach((p, idx) => {
+      const label = `${p.r.name} (${p.r.z.toFixed(1)}m)`;
+      svg += `<text x="${padL - 8}" y="${p.y + 3.5}" text-anchor="end" class="chart-ylabel">${label}</text>`;
+      svg += `<g class="chart-bar-group">`;
+      svg += `<title>${p.r.name}: Lực cắt V_tt = ${fmt(p.r[valueKey], 2)} ${unit}</title>`;
+      svg += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="${colorHex}" stroke="#fff" stroke-width="1.5" />`;
+      if (idx === 0 || idx === n - 1 || idx % stepLabel === 0) {
+        svg += `<text x="${p.x + 8}" y="${p.y + 3.5}" text-anchor="start" class="chart-val" fill="${colorHex}">${fmt(p.r[valueKey], 1)}</text>`;
+      }
+      svg += `</g>`;
+    });
+
+    svg += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#64748B" stroke-width="1.3" />`;
+    svg += `<line x1="${padL}" y1="${padT + plotH}" x2="${padL + plotW}" y2="${padT + plotH}" stroke="#64748B" stroke-width="1.3" />`;
+    svg += `</svg>`;
+    containerEl.innerHTML = svg;
+  }
+
+  return { renderBarChart, renderShearChart };
+})();
+
+
+// ===== js/exporter.js =====
+/* ============================================================================
+ * WindCalc-VN | Mô-đun xuất Excel (.xlsx thật 4 sheet), JSON, Copy ETABS & PDF
+ * Hoạt động 100% offline không cần thư viện ngoài
+ * ============================================================================ */
+window.WindExporter = (function () {
+  // --- Pure JS CRC32 + Uncompressed ZIP builder for real .xlsx files ---
+  const crcTable = (function () {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function crc32(bytes) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) c = crcTable[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function strToUtf8(str) {
+    return new TextEncoder().encode(str);
+  }
+
+  function buildZip(files) {
+    const localParts = [];
+    const centralParts = [];
+    let offset = 0;
+
+    files.forEach((f) => {
+      const nameBytes = strToUtf8(f.name);
+      const dataBytes = strToUtf8(f.content);
+      const crc = crc32(dataBytes);
+
+      const lh = new ArrayBuffer(30);
+      const lv = new DataView(lh);
+      lv.setUint32(0, 0x04034B50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true); // UTF-8 flag
+      lv.setUint16(8, 0, true);      // STORE
+      lv.setUint16(10, 0, true);
+      lv.setUint16(12, 0, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, dataBytes.length, true);
+      lv.setUint32(22, dataBytes.length, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+
+      localParts.push(new Uint8Array(lh), nameBytes, dataBytes);
+
+      const ch = new ArrayBuffer(46);
+      const cv = new DataView(ch);
+      cv.setUint32(0, 0x02014B50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, 0, true);
+      cv.setUint16(14, 0, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, dataBytes.length, true);
+      cv.setUint32(24, dataBytes.length, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+
+      centralParts.push(new Uint8Array(ch), nameBytes);
+      offset += 30 + nameBytes.length + dataBytes.length;
+    });
+
+    const centralSize = centralParts.reduce((s, a) => s + a.length, 0);
+    const eocd = new ArrayBuffer(22);
+    const ev = new DataView(eocd);
+    ev.setUint32(0, 0x06054B50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, files.length, true);
+    ev.setUint16(10, files.length, true);
+    ev.setUint32(12, centralSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+
+    return new Blob([...localParts, ...centralParts, new Uint8Array(eocd)], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    });
+  }
+
+  function xmlEsc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function colLetter(idx) {
+    let s = "";
+    let n = idx + 1;
+    while (n > 0) {
+      const rem = (n - 1) % 26;
+      s = String.fromCharCode(65 + rem) + s;
+      n = Math.floor((n - 1) / 26);
+    }
+    return s;
+  }
+
+  function makeSheetXml(rows, colWidths) {
+    let colsXml = "";
+    if (colWidths && colWidths.length) {
+      colsXml = "<cols>" + colWidths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("") + "</cols>";
+    }
+    let body = "";
+    rows.forEach((row, rIdx) => {
+      const rNum = rIdx + 1;
+      const isHeader = rIdx === 0;
+      const styleId = isHeader ? 1 : 0;
+      body += `<row r="${rNum}">`;
+      row.forEach((cellVal, cIdx) => {
+        const ref = colLetter(cIdx) + rNum;
+        if (typeof cellVal === "number" && isFinite(cellVal)) {
+          body += `<c r="${ref}" s="${isHeader ? 1 : 2}"><v>${Number(cellVal.toFixed(4))}</v></c>`;
+        } else {
+          body += `<c r="${ref}" t="inlineStr" s="${styleId}"><is><t>${xmlEsc(cellVal == null ? "" : cellVal)}</t></is></c>`;
+        }
+      });
+      body += `</row>`;
+    });
+
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+${colsXml}
+<sheetData>${body}</sheetData>
+</worksheet>`;
+  }
+
+  function buildDirRows(dirRes) {
+    const header = [
+      "Tầng (Story)", "h_i (m)", "Cao độ z_i (m)", "H_đón (m)",
+      "z_e (m)", "k(z_e)", "W_k (kN/m²)", "W_tt (kN/m²)",
+      "F_k,i (kN)", "F_tt,i (kN)", "Lực cắt V_tt (kN)", "Mô men xoắn M_z,tt (kNm)"
+    ];
+    const dataRows = [...dirRes.rows].reverse().map(r => [
+      r.name, r.h, r.z, r.hTrib, r.ze, r.k_ze, r.Wk, r.Wtt, r.Fk, r.Ftt, r.Vtt, r.Mz_tt
+    ]);
+    dataRows.push([
+      "TỔNG CỘNG", dirRes.H, "", dirRes.totalHtrib, "", "", "", "",
+      dirRes.V_base_k, dirRes.V_base_tt, dirRes.V_base_tt, "M_lật = " + dirRes.M_lat_tt.toFixed(1) + " kNm"
+    ]);
+    return [header, ...dataRows];
+  }
+
+  function exportXLSX(result) {
+    const { input, dirX, dirY, etabsRows } = result;
+    const summaryRows = [
+      ["THÔNG SỐ CHUNG DỰ ÁN — WINDCALC-VN (TCVN 2737:2023)", "Giá trị Phương X", "Giá trị Phương Y", "Ghi chú"],
+      ["Tên công trình", input.project.name, "", "TCVN 2737:2023"],
+      ["Địa điểm / Kỹ sư", input.project.location || "", input.project.engineer || "", ""],
+      ["Vùng gió / W_0 (kN/m²)", input.site.windZone, dirX.W0, "W_3s,10 = " + dirX.W_3s10.toFixed(4) + " kN/m²"],
+      ["Dạng địa hình / γ_f", input.site.terrain, dirX.gamma_f, "V_3s,10 = " + dirX.gust.V_3s10.toFixed(2) + " m/s"],
+      ["Kích thước mặt bằng B_x / B_y (m)", input.geometry.Bx, input.geometry.By, "Tổng cao H = " + dirX.H.toFixed(2) + " m"],
+      ["Bề rộng đón gió b (m)", dirX.b, dirY.b, "Chiều sâu d_X = " + dirX.d + " m; d_Y = " + dirY.d + " m"],
+      ["Tỷ số hình học h/b", dirX.hOverB, dirY.hOverB, "Phân vùng độ cao tương đương z_e"],
+      ["Hệ số khí động tổng c", dirX.aero.cTot, dirY.aero.cTot, "c_D = 0,80; c_E nội suy theo h/d"],
+      ["Chu kỳ dao động riêng T_1 (s)", dirX.T1, dirY.T1, "β = " + dirX.beta],
+      ["Phản ứng nền Q", dirX.gust.Q, dirY.gust.Q, "I_z̄ = " + dirX.gust.I_zbar.toFixed(4)],
+      ["Phản ứng cộng hưởng R", dirX.gust.R, dirY.gust.R, "Kết cấu mềm nếu T_1 > 1,0 s"],
+      ["Hệ số hiệu ứng giật G_f", dirX.gust.Gf, dirY.gust.Gf, "TCVN 2737:2023 Mục 10.2.7"],
+      ["Tổng lực cắt đáy tiêu chuẩn V_base,k (kN)", dirX.V_base_k, dirY.V_base_k, ""],
+      ["Tổng lực cắt đáy tính toán V_base,tt (kN)", dirX.V_base_tt, dirY.V_base_tt, "Hệ số độ tin cậy γ_f = " + dirX.gamma_f],
+      ["Tổng mô men lật tính toán M_lật,tt (kNm)", dirX.M_lat_tt, dirY.M_lat_tt, "Tính tại cao trình chân công trình z = 0"]
+    ];
+
+    const etabsSheetRows = [
+      ["Story", "Diaphragm", "LoadPat", "FX (kN)", "FY (kN)", "MZ (kNm)", "X_Coord (m)", "Y_Coord (m)"],
+      ...etabsRows.map(r => [r.story, r.diaphragm, r.loadPat, r.fx, r.fy, r.mz, r.x, r.y])
+    ];
+
+    const sheets = [
+      { name: "01_ThongSoChung", xml: makeSheetXml(summaryRows, [40, 20, 20, 38]) },
+      { name: "02_GioPhuongX",   xml: makeSheetXml(buildDirRows(dirX), [14, 10, 14, 12, 10, 11, 13, 13, 13, 13, 16, 22]) },
+      { name: "03_GioPhuongY",   xml: makeSheetXml(buildDirRows(dirY), [14, 10, 14, 12, 10, 11, 13, 13, 13, 13, 16, 22]) },
+      { name: "04_Import_ETABS", xml: makeSheetXml(etabsSheetRows, [14, 13, 12, 14, 14, 14, 13, 13]) }
+    ];
+
+    const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <fonts count="2">
+    <font><sz val="11"/><name val="Times New Roman"/></font>
+    <font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Times New Roman"/></font>
+  </fonts>
+  <fills count="3">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF1B365D"/></patternFill></fill>
+  </fills>
+  <borders count="2">
+    <border><left/><right/><top/><bottom/><diagonal/></border>
+    <border>
+      <left style="thin"><color rgb="FFCBD5E0"/></left>
+      <right style="thin"><color rgb="FFCBD5E0"/></right>
+      <top style="thin"><color rgb="FFCBD5E0"/></top>
+      <bottom style="thin"><color rgb="FFCBD5E0"/></bottom>
+    </border>
+  </borders>
+  <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+  <cellXfs count="3">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0"/>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+    <xf numFmtId="2" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/>
+  </cellXfs>
+</styleSheet>`;
+
+    const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+  ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("\n  ")}
+</Types>`;
+
+    const rootRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+
+    const wbXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>
+    ${sheets.map((s, i) => `<sheet name="${s.name}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("\n    ")}
+  </sheets>
+</workbook>`;
+
+    const wbRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("\n  ")}
+  <Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+
+    const files = [
+      { name: "[Content_Types].xml", content: contentTypes },
+      { name: "_rels/.rels", content: rootRels },
+      { name: "xl/workbook.xml", content: wbXml },
+      { name: "xl/_rels/workbook.xml.rels", content: wbRels },
+      { name: "xl/styles.xml", content: stylesXml },
+      ...sheets.map((s, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, content: s.xml }))
+    ];
+
+    const blob = buildZip(files);
+    const safeName = (input.project.name || "WindCalc-VN").replace(/[^a-zA-Z0-9_-]+/g, "_").slice(0, 40);
+    triggerDownload(blob, `${safeName}_TCVN2737_ETABS.xlsx`);
+  }
+
+  function exportJSON(input) {
+    const blob = new Blob([JSON.stringify(input, null, 2)], { type: "application/json;charset=utf-8" });
+    const safeName = (input.project.name || "WindCalc-VN").replace(/[^a-zA-Z0-9_-]+/g, "_").slice(0, 40);
+    triggerDownload(blob, `${safeName}_config.json`);
+  }
+
+  function copyETABSToClipboard(etabsRows) {
+    const header = ["Story", "Diaphragm", "LoadPat", "FX", "FY", "MZ", "X_Coord", "Y_Coord"].join("\t");
+    const lines = etabsRows.map(r => [
+      r.story, r.diaphragm, r.loadPat,
+      r.fx.toFixed(2), r.fy.toFixed(2), r.mz.toFixed(2),
+      r.x.toFixed(2), r.y.toFixed(2)
+    ].join("\t"));
+    const tsv = [header, ...lines].join("\n");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(tsv);
+    }
+    const ta = document.createElement("textarea");
+    ta.value = tsv;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    return Promise.resolve();
+  }
+
+  function triggerDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  return { exportXLSX, exportJSON, copyETABSToClipboard };
+})();
+
+
+// ===== js/app.js =====
+/* ============================================================================
+ * WindCalc-VN | Điều phối giao diện, LocalStorage & cập nhật thời gian thực
+ * ============================================================================ */
+(function () {
+  const STORAGE_KEY = "windcalc_vn_state_v1";
+  let state = null;
+  let lastResult = null;
+  let activeTab = "tabX";
+  let chartDir = "X";
+
+  const $ = (id) => document.getElementById(id);
+
+  function clone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function fmt(v, d = 2) {
+    return Number(v).toLocaleString("vi-VN", { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+
+  function loadInitialState() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && parsed.geometry && Array.isArray(parsed.geometry.stories)) {
+          return parsed;
+        }
+      }
+    } catch (_) {}
+    return clone(window.WINDCALC_DATA.PRESETS.sample15);
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (_) {}
+  }
+
+  function showToast(msg, isError = false) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.className = "toast show" + (isError ? " toast-err" : "");
+    clearTimeout(el._t);
+    el._t = setTimeout(() => { el.className = "toast"; }, 3200);
+  }
+
+  function populateDropdowns() {
+    const zSel = $("windZone");
+    zSel.innerHTML = "";
+    Object.entries(window.WINDCALC_DATA.WIND_ZONES).forEach(([k, v]) => {
+      const opt = document.createElement("option");
+      opt.value = k;
+      opt.textContent = v.label;
+      zSel.appendChild(opt);
+    });
+
+    const tSel = $("terrain");
+    tSel.innerHTML = "";
+    Object.entries(window.WINDCALC_DATA.TERRAIN_PARAMS).forEach(([k, v]) => {
+      const opt = document.createElement("option");
+      opt.value = k;
+      opt.textContent = v.label;
+      tSel.appendChild(opt);
+    });
+  }
+
+  function bindStateToForm() {
+    $("projName").value = state.project.name || "";
+    $("projLocation").value = state.project.location || "";
+    $("projEngineer").value = state.project.engineer || "";
+    $("windZone").value = state.site.windZone;
+    $("terrain").value = state.site.terrain;
+    $("gammaF").value = state.site.gamma_f;
+    $("useCorr").checked = Boolean(state.site.useCorrFactor);
+    $("Bx").value = state.geometry.Bx;
+    $("By").value = state.geometry.By;
+    $("hParapet").value = state.geometry.hParapet;
+    $("T1x").value = state.dynamics.T1x;
+    $("T1y").value = state.dynamics.T1y;
+    $("beta").value = state.dynamics.beta;
+    $("eccRatio").value = state.dynamics.eccRatio;
+    renderStoryEditor();
+  }
+
+  function renderStoryEditor() {
+    const tbody = $("storyBody");
+    tbody.innerHTML = "";
+    let zCum = 0;
+    state.geometry.stories.forEach((st, idx) => {
+      zCum += Number(st.h) || 0;
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td class="tc">${idx + 1}</td>
+        <td><input type="text" class="st-name" data-idx="${idx}" value="${st.name}"></td>
+        <td><input type="number" step="0.1" min="2.0" max="15.0" class="st-h" data-idx="${idx}" value="${st.h}"></td>
+        <td class="tr muted">${zCum.toFixed(2)}</td>
+        <td class="tc"><button type="button" class="btn-icon btn-del-story" data-idx="${idx}" title="Xóa tầng">✕</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    tbody.querySelectorAll(".st-name").forEach(inp => {
+      inp.addEventListener("input", (e) => {
+        state.geometry.stories[Number(e.target.dataset.idx)].name = e.target.value;
+        recalc();
+      });
+    });
+    tbody.querySelectorAll(".st-h").forEach(inp => {
+      inp.addEventListener("input", (e) => {
+        state.geometry.stories[Number(e.target.dataset.idx)].h = parseFloat(e.target.value);
+        updateStoryZColumn();
+        recalc();
+      });
+    });
+    tbody.querySelectorAll(".btn-del-story").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        if (state.geometry.stories.length <= 1) {
+          showToast("Công trình cần ít nhất 1 tầng!", true);
+          return;
+        }
+        state.geometry.stories.splice(Number(e.target.dataset.idx), 1);
+        renderStoryEditor();
+        recalc();
+      });
+    });
+  }
+
+  function updateStoryZColumn() {
+    let zCum = 0;
+    const rows = $("storyBody").querySelectorAll("tr");
+    state.geometry.stories.forEach((st, idx) => {
+      zCum += Number(st.h) || 0;
+      if (rows[idx]) rows[idx].children[3].textContent = zCum.toFixed(2);
+    });
+  }
+
+  function renderDirTable(containerId, dirRes) {
+    const el = $(containerId);
+    const g = dirRes.gust;
+    const a = dirRes.aero;
+    const isFlexBadge = g.isFlexible
+      ? `<span class="badge badge-warn">Kết cấu mềm (T₁ = ${fmt(dirRes.T1, 2)} s &gt; 1,0 s — Có xét cộng hưởng R)</span>`
+      : `<span class="badge badge-ok">Kết cấu cứng (T₁ = ${fmt(dirRes.T1, 2)} s ≤ 1,0 s — Chỉ xét phản ứng nền Q)</span>`;
+
+    const metaHtml = `
+      <div class="param-box">
+        <div class="param-box-head">
+          <strong>Thông số trung gian TCVN 2737:2023 — Gió phương ${dirRes.dir}</strong>
+          ${isFlexBadge}
+        </div>
+        <div class="param-grid">
+          <div><span>W₀ / W<sub>3s,10</sub>:</span> <b>${fmt(dirRes.W0, 2)} / ${fmt(dirRes.W_3s10, 4)} kN/m²</b></div>
+          <div><span>Vận tốc V<sub>3s,10</sub>:</span> <b>${fmt(g.V_3s10, 2)} m/s</b></div>
+          <div><span>Kích thước đón / sâu (b / d):</span> <b>${fmt(dirRes.b, 1)} m / ${fmt(dirRes.d, 1)} m</b></div>
+          <div><span>Tỷ số h/b &amp; h/d:</span> <b>${fmt(dirRes.hOverB, 2)} &amp; ${fmt(dirRes.hOverD, 2)}</b></div>
+          <div><span>Hệ số khí động c<sub>D</sub> / c<sub>E</sub> / c:</span> <b>+${fmt(a.cD, 2)} / ${fmt(a.cE, 3)} / ${fmt(a.cTot, 3)}</b></div>
+          <div><span>Độ cao z̄ / Độ rối I<sub>z̄</sub>:</span> <b>${fmt(g.z_bar, 2)} m / ${fmt(g.I_zbar, 4)}</b></div>
+          <div><span>Chiều dài L<sub>z̄</sub> / Phản ứng nền Q:</span> <b>${fmt(g.L_zbar, 2)} m / ${fmt(g.Q, 4)}</b></div>
+          <div><span>Vận tốc V̄<sub>z̄</sub> / Cộng hưởng R:</span> <b>${fmt(g.V_zbar, 2)} m/s / ${fmt(g.R, 4)}</b></div>
+          <div><span>Hệ số đỉnh g<sub>R</sub> / Hiệu ứng giật G<sub>f</sub>:</span> <b class="accent">${g.isFlexible ? fmt(g.gR, 3) : "—"} / ${fmt(g.Gf, 4)}</b></div>
+        </div>
+        <div class="param-rule">📐 <b>Quy tắc phân vùng z<sub>e</sub>:</b> ${dirRes.zeRuleLabel}</div>
+      </div>
+    `;
+
+    const rowsHtml = [...dirRes.rows].reverse().map(r => `
+      <tr>
+        <td class="tl"><b>${r.name}</b></td>
+        <td class="tr">${fmt(r.h, 2)}</td>
+        <td class="tr">${fmt(r.z, 2)}</td>
+        <td class="tr">${fmt(r.hTrib, 2)}</td>
+        <td class="tr">${fmt(r.ze, 2)}</td>
+        <td class="tr">${fmt(r.k_ze, 4)}</td>
+        <td class="tr">${fmt(r.Wk, 3)}</td>
+        <td class="tr">${fmt(r.Fk, 2)}</td>
+        <td class="tr"><b>${fmt(r.Ftt, 2)}</b></td>
+        <td class="tr">${fmt(r.Vtt, 2)}</td>
+        <td class="tr">${fmt(r.Mz_tt, 1)}</td>
+      </tr>
+    `).join("");
+
+    const totalRow = `
+      <tr class="total-row">
+        <td class="tl">TỔNG CỘNG</td>
+        <td class="tr">${fmt(dirRes.H, 2)}</td>
+        <td class="tr">—</td>
+        <td class="tr">${fmt(dirRes.totalHtrib, 2)}</td>
+        <td class="tr">—</td>
+        <td class="tr">—</td>
+        <td class="tr">—</td>
+        <td class="tr">${fmt(dirRes.V_base_k, 2)}</td>
+        <td class="tr">${fmt(dirRes.V_base_tt, 2)}</td>
+        <td class="tr">V<sub>base</sub> = ${fmt(dirRes.V_base_tt, 1)}</td>
+        <td class="tr">M<sub>lật</sub> = ${fmt(dirRes.M_lat_tt, 1)}</td>
+      </tr>
+    `;
+
+    el.innerHTML = metaHtml + `
+      <div class="table-wrap">
+        <table class="res-table">
+          <thead>
+            <tr>
+              <th>Tầng</th><th>h<sub>i</sub> (m)</th><th>z<sub>i</sub> (m)</th><th>H<sub>đón</sub> (m)</th>
+              <th>z<sub>e</sub> (m)</th><th>k(z<sub>e</sub>)</th><th>W<sub>k</sub> (kN/m²)</th>
+              <th>F<sub>k,i</sub> (kN)</th><th>F<sub>tt,i</sub> (kN)</th><th>V<sub>tt</sub> (kN)</th><th>M<sub>z,tt</sub> (kNm)</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}${totalRow}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function renderETABSTable(etabsRows) {
+    const filterPat = $("etabsFilter").value;
+    const filtered = filterPat === "ALL" ? etabsRows : etabsRows.filter(r => r.loadPat === filterPat);
+    const tbody = $("etabsBody");
+    tbody.innerHTML = filtered.map(r => `
+      <tr>
+        <td class="tl"><b>${r.story}</b></td>
+        <td class="tc">${r.diaphragm}</td>
+        <td class="tc"><span class="pat-tag">${r.loadPat}</span></td>
+        <td class="tr">${fmt(r.fx, 2)}</td>
+        <td class="tr">${fmt(r.fy, 2)}</td>
+        <td class="tr">${fmt(r.mz, 2)}</td>
+        <td class="tr">${fmt(r.x, 2)}</td>
+        <td class="tr">${fmt(r.y, 2)}</td>
+      </tr>
+    `).join("");
+  }
+
+  function renderCharts() {
+    if (!lastResult || !lastResult.ok) return;
+    const dRes = chartDir === "X" ? lastResult.dirX : lastResult.dirY;
+    window.WindCharts.renderBarChart(
+      $("chartForce"), dRes.rows, "Ftt",
+      `Phân bố lực gió tính toán theo tầng (Phương ${chartDir})`, "kN", "#2B5B84"
+    );
+    window.WindCharts.renderShearChart(
+      $("chartShear"), dRes.rows, "Vtt",
+      `Biểu đồ lực cắt tầng tích lũy (Phương ${chartDir})`, "kN", "#1E7A8C", "#E0F2F5"
+    );
+    window.WindCharts.renderBarChart(
+      $("chartPressure"), dRes.rows, "Wk",
+      `Phân bố áp lực gió tiêu chuẩn W_k theo tầng (Phương ${chartDir})`, "kN/m²", "#D97706"
+    );
+  }
+
+  function renderPrintSummary(res) {
+    const { input, dirX, dirY } = res;
+    const el = $("printSummary");
+    el.innerHTML = `
+      <div class="print-header">
+        <h2>THUYẾT MINH TÍNH TOÁN TẢI TRỌNG GIÓ THEO TCVN 2737:2023</h2>
+        <p><b>Công trình:</b> ${input.project.name || "—"}  |  <b>Địa điểm:</b> ${input.project.location || "—"}  |  <b>Thực hiện:</b> ${input.project.engineer || "—"}</p>
+        <p><b>Thông số chung:</b> Vùng gió ${input.site.windZone} (W<sub>0</sub> = ${fmt(dirX.W0, 2)} kN/m², W<sub>3s,10</sub> = ${fmt(dirX.W_3s10, 4)} kN/m²) • Địa hình ${input.site.terrain} • γ<sub>f</sub> = ${fmt(dirX.gamma_f, 2)} • B<sub>x</sub> × B<sub>y</sub> × H = ${fmt(input.geometry.Bx, 1)} × ${fmt(input.geometry.By, 1)} × ${fmt(dirX.H, 2)} m</p>
+        <p><b>Tóm tắt kết quả:</b> Phương X (G<sub>fx</sub> = ${fmt(dirX.gust.Gf, 4)}, V<sub>base,x</sub><sup>tt</sup> = ${fmt(dirX.V_base_tt, 2)} kN, M<sub>lật,x</sub><sup>tt</sup> = ${fmt(dirX.M_lat_tt, 1)} kNm)  |  Phương Y (G<sub>fy</sub> = ${fmt(dirY.gust.Gf, 4)}, V<sub>base,y</sub><sup>tt</sup> = ${fmt(dirY.V_base_tt, 2)} kN, M<sub>lật,y</sub><sup>tt</sup> = ${fmt(dirY.M_lat_tt, 1)} kNm)</p>
+      </div>
+    `;
+  }
+
+  function recalc() {
+    saveState();
+    const res = window.TCVN2737Engine.calculateAll(state);
+    const errBox = $("errorBox");
+    if (!res.ok) {
+      errBox.style.display = "block";
+      errBox.innerHTML = "<strong>⚠ Phát hiện lỗi nhập liệu:</strong><ul>" + res.errors.map(e => `<li>${e}</li>`).join("") + "</ul>";
+      lastResult = null;
+      return;
+    }
+    errBox.style.display = "none";
+    lastResult = res;
+
+    // Update KPI Cards
+    $("kpiW3s").textContent = fmt(res.dirX.W_3s10, 4) + " kN/m²";
+    $("kpiW3sSub").textContent = `Vùng ${state.site.windZone} • V₃s,₁₀ = ${fmt(res.dirX.gust.V_3s10, 2)} m/s`;
+    $("kpiGf").textContent = `${fmt(res.dirX.gust.Gf, 4)} / ${fmt(res.dirY.gust.Gf, 4)}`;
+    $("kpiGfSub").textContent = `G_fx (${res.dirX.gust.isFlexible ? "Mềm" : "Cứng"}) / G_fy (${res.dirY.gust.isFlexible ? "Mềm" : "Cứng"})`;
+    $("kpiVbase").textContent = `${fmt(res.dirX.V_base_tt, 1)} / ${fmt(res.dirY.V_base_tt, 1)} kN`;
+    $("kpiVbaseSub").textContent = `Cắt đáy tính toán X / Y (γ_f = ${fmt(res.dirX.gamma_f, 1)})`;
+    $("kpiMlat").textContent = `${fmt(res.dirX.M_lat_tt, 0)} / ${fmt(res.dirY.M_lat_tt, 0)}`;
+    $("kpiMlatSub").textContent = `Mô men lật X / Y (kNm) • H = ${fmt(res.dirX.H, 2)} m`;
+
+    renderDirTable("tabX", res.dirX);
+    renderDirTable("tabY", res.dirY);
+    renderETABSTable(res.etabsRows);
+    renderCharts();
+    renderPrintSummary(res);
+  }
+
+  function setupEvents() {
+    // Project & site inputs
+    const bindVal = (id, setter, isNum = false) => {
+      $(id).addEventListener("input", (e) => {
+        setter(isNum ? parseFloat(e.target.value) : e.target.value);
+        recalc();
+      });
+    };
+    bindVal("projName", v => state.project.name = v);
+    bindVal("projLocation", v => state.project.location = v);
+    bindVal("projEngineer", v => state.project.engineer = v);
+    bindVal("windZone", v => state.site.windZone = v);
+    bindVal("terrain", v => state.site.terrain = v);
+    bindVal("gammaF", v => state.site.gamma_f = v, true);
+    $("useCorr").addEventListener("change", (e) => { state.site.useCorrFactor = e.target.checked; recalc(); });
+    bindVal("Bx", v => state.geometry.Bx = v, true);
+    bindVal("By", v => state.geometry.By = v, true);
+    bindVal("hParapet", v => state.geometry.hParapet = v, true);
+    bindVal("T1x", v => state.dynamics.T1x = v, true);
+    bindVal("T1y", v => state.dynamics.T1y = v, true);
+    bindVal("beta", v => state.dynamics.beta = v, true);
+    bindVal("eccRatio", v => state.dynamics.eccRatio = v, true);
+
+    // Quick floor generator
+    $("btnQuickGen").addEventListener("click", () => {
+      const n = parseInt($("genCount").value, 10);
+      const h1 = parseFloat($("genH1").value);
+      const hTyp = parseFloat($("genHTyp").value);
+      if (!n || n < 1 || n > 60 || !h1 || !hTyp) {
+        showToast("Kiểm tra lại số tầng (1–60) và chiều cao tầng!", true);
+        return;
+      }
+      state.geometry.stories = Array.from({ length: n }, (_, i) => ({
+        name: "Story" + (i + 1),
+        h: i === 0 ? h1 : hTyp
+      }));
+      renderStoryEditor();
+      recalc();
+      showToast(`Đã khởi tạo nhanh ${n} tầng thành công!`);
+    });
+
+    $("btnAddStory").addEventListener("click", () => {
+      const last = state.geometry.stories[state.geometry.stories.length - 1];
+      const nextIdx = state.geometry.stories.length + 1;
+      state.geometry.stories.push({ name: "Story" + nextIdx, h: last ? last.h : 3.3 });
+      renderStoryEditor();
+      recalc();
+    });
+
+    // Presets
+    $("presetSelect").addEventListener("change", (e) => {
+      const key = e.target.value;
+      if (window.WINDCALC_DATA.PRESETS[key]) {
+        state = clone(window.WINDCALC_DATA.PRESETS[key]);
+        bindStateToForm();
+        recalc();
+        showToast("Đã nạp công trình mẫu: " + state.project.name);
+      }
+    });
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeTab = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === activeTab));
+      });
+    });
+
+    // Chart direction toggle
+    document.querySelectorAll(".chart-dir-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        chartDir = btn.dataset.dir;
+        document.querySelectorAll(".chart-dir-btn").forEach(b => b.classList.toggle("active", b === btn));
+        renderCharts();
+      });
+    });
+
+    // ETABS filter & copy
+    $("etabsFilter").addEventListener("change", () => {
+      if (lastResult && lastResult.ok) renderETABSTable(lastResult.etabsRows);
+    });
+    $("btnCopyEtabs").addEventListener("click", () => {
+      if (!lastResult || !lastResult.ok) return showToast("Chưa có dữ liệu hợp lệ để sao chép!", true);
+      window.WindExporter.copyETABSToClipboard(lastResult.etabsRows).then(() => {
+        showToast("Đã sao chép bảng ETABS (TSV)! Dán trực tiếp vào Excel hoặc ETABS.");
+      });
+    });
+
+    // Exports & Import
+    $("btnExportXlsx").addEventListener("click", () => {
+      if (!lastResult || !lastResult.ok) return showToast("Vui lòng sửa lỗi nhập liệu trước khi xuất Excel!", true);
+      window.WindExporter.exportXLSX(lastResult);
+      showToast("Đã xuất tệp Excel (.xlsx) 4 sheet chuẩn ETABS!");
+    });
+    $("btnExportJson").addEventListener("click", () => {
+      window.WindExporter.exportJSON(state);
+      showToast("Đã lưu tệp cấu hình dự án (.json)!");
+    });
+    $("btnImportJson").addEventListener("click", () => $("fileJsonInput").click());
+    $("fileJsonInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          const check = window.WindValidator.validate(parsed);
+          if (!check.valid) {
+            showToast("File JSON không hợp lệ: " + check.errors[0], true);
+            return;
+          }
+          state = parsed;
+          bindStateToForm();
+          recalc();
+          showToast("Đã nạp dự án từ file JSON thành công!");
+        } catch (err) {
+          showToast("Lỗi đọc file JSON: " + err.message, true);
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+    $("btnPrint").addEventListener("click", () => window.print());
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    populateDropdowns();
+    state = loadInitialState();
+    bindStateToForm();
+    setupEvents();
+    recalc();
+  });
+})();
+
+</script>
+</body>
+</html>
